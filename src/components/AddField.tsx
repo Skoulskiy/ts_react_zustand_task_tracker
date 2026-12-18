@@ -10,9 +10,15 @@ export const AddField : React.FC = () => {
   const handleSubmit = (e: React.SubmitEvent) => {
     e.preventDefault();
 
+    const title = value.trim();
+    if (!title) {
+      setValue('');
+      return;
+    }
+
     addTask({
-      id: `${value}-id`,
-      title: value,
+      id: crypto.randomUUID(),
+      title,
       time: '00:00:00',
       completed: false,
       isActive: false,
@@ -31,7 +37,9 @@ export const AddField : React.FC = () => {
       onSubmit={(e) => handleSubmit(e)}
       className="flex gap-2 mb-6"  
     >
-      <input 
+      <input
+        type="text"
+        aria-label="Task title"
         value={value}
         ref={inputRef}
         onChange={(e) => setValue(e.target.value)}
