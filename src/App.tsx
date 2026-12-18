@@ -22,6 +22,7 @@ function App() {
 
   const [savedTasks, setSavedTasks] = useLocalStorage<Task[]>('tasks', []);
   const [currentFilter, setCurrentFilter] = useState('all');
+  const [searchQuery, setSearchQuery] = useState('');
   const [now, setNow] = useState(0);
   const hasLoadedTasks = useRef(false);
 
@@ -93,11 +94,15 @@ function App() {
   ]
   
 
+  const normalizedQuery = searchQuery.trim().toLowerCase();
   const filteredTasks = tasks.filter((t) => {
-    if (currentFilter === 'finished') return t.completed;
-    if (currentFilter === 'active') return t.isActive;
-    if(currentFilter === 'waited') return !t.completed;
-    return true;
+    const matchesFilter =
+      currentFilter === 'finished' ? t.completed :
+      currentFilter === 'active' ? t.isActive :
+      currentFilter === 'waited' ? !t.completed :
+      true;
+    const matchesSearch = t.title.toLowerCase().includes(normalizedQuery);
+    return matchesFilter && matchesSearch;
   });
 
   useEffect(() => {
@@ -167,10 +172,24 @@ function App() {
       </div>
       
       <AddField />
-      
+
+      <div className="mb-3">
+        <label htmlFor="task-search" className="sr-only">Search tasks</label>
+        <input
+          id="task-search"
+          type="search"
+          value={searchQuery}
+          onChange={(event) => setSearchQuery(event.target.value)}
+          placeholder="Search tasks..."
+          className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+        />
+      </div>
+
       <div className="flex flex-col gap-2.5">
         {filteredTasks && filteredTasks.length === 0 ? (
-          <p className="text-sm text-center text-gray-400 py-4">Task list is empty</p>
+          <p className="text-sm text-center text-gray-400 py-4">
+            {normalizedQuery ? 'No tasks match your search' : 'Task list is empty'}
+          </p>
         ) : (
           filteredTasks && filteredTasks.map((t) => (
             <div
